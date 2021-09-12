@@ -1,50 +1,75 @@
-Godex is a Godot Engine cross platform static module; compiled with the engine core to guarantee a better integration and better compiler optimization.
+Godex is a cross-platform static module for Godot; this module can be compiled with the engine's core to guarantee better integration and compiler optimization. This page will show you how.
 
-To compile Godot with Godex, you need to copy the Godex module in Godot and compile the engine as usual ⭐.
->⭐ note the `Step 3` you need to apply a patch to Godot, before be able to use Godex.
+### 1. Clone Godex & Godot
 
-Let's do it step by step.
+In your shell, `cd` into your preferred workspace directory.
 
-### Godot & Godex compilation
+Then, you can either clone the Godex and Godot repositories with SSH, or HTTPS. Choose whichever you prefer:
 
-In the following steps I'll use `git submodule` but you can simply copy __./godex__ in __./godot/modules__ or use the new [custom module](https://docs.godotengine.org/en/stable/development/cpp/custom_modules_in_cpp.html) feature.
+<details>
+<summary>SSH</summary>
 
-### Step 1, clone godot.
+```sh
+git clone git@github.com:GodotECS/godex.git
+git clone git@github.com:godotengine/godot.git
 ```
-cd ./your/workspace/dir
+</details>
+
+<details>
+<summary>HTTPS</summary>
+
+```sh
+git clone https://github.com/GodotECS/godex.git
 git clone https://github.com/godotengine/godot
 ```
-**Note:** The tested Godot version is [Check on README.md](https://github.com/GodotECS/godex#the-tested-godot-version), please open an issue if the current master is not working or doesn't compile.
+</details>
 
-### Step 2, clone Godex.
-Within your _just cloned Godot_ directory, let's add _Godex_ as sub module.
-```
-cd ./godot
-git submodule add https://github.com/GodotECS/godex.git modules/godex
-```
-> In alternative you can just download [Godex](https://github.com/GodotECS/godex.git) and copy its content into the Godot `modules` directory.
+**Note:** As you would be cloning the latest version of Godot on its `master` branch, please open an issue if it doesn't compile. The last tested, working version of Godex-compatible Godot is specified in the [README](https://github.com/GodotECS/godex#the-tested-godot-version), just in case.
 
+### 2. Apply the Custom Iterator Patch
 
-### Step 3, Custom iterator patch.
-To guarantee a low level integration, is necessary to add a custom iterator in Godot [link to proposal](https://github.com/godotengine/godot-proposals/issues/1592).
+First, change into the cloned Godot repository like so:
 
-This feature is not yet available in Godot, you can introduce it in you local branch by applying the following git patch:
-```
-# Within the godot directory
-git apply modules/godex/patches/add_custom_iterator.patch --reject --ignore-space-change --ignore-whitespace
+```bash
+cd godot
 ```
 
-### Step 4, Godot compilation.
-At this point everything is ready to be compiled using `scons` ([How To Compile Godot](https://docs.godotengine.org/en/latest/development/compiling/)):
-```
-# Linux
-scons platform=linuxbsd
+You **must** then patch Godot's core to support a custom iterator ([see the proposal](https://github.com/godotengine/godot-proposals/issues/1592) that would add this feature to Godot).
 
-# Windows
-scons platform=windows
+Here's how:
 
-# Osx
-scons platform=osx
+```bash
+git apply ../godex/patches/add_custom_iterator.patch --reject --ignore-space-change --ignore-whitespace
 ```
 
-⬅️ ➡️ Consult the [Glossary](https://github.com/GodotECS/godex/wiki/Glossary) or if you are already familiar with most of the terms jump to the next page [Create Godex Project](https://github.com/GodotECS/godex/wiki/Create-a-new-Godex-Project)
+### 3. Compile Godex & Godot
+
+(Keep in mind that first-time compilation takes a while!)
+
+<details>
+<summary>Linux</summary>
+
+```bash
+scons -j$(nproc) platform=linuxbsd target=release_debug custom_modules="../godex"
+```
+</details>
+
+<details>
+<summary>Windows</summary>
+
+```bash
+scons platform=windows target=release_debug custom_modules="../godex"
+```
+</details>
+
+<details>
+<summary>MacOS</summary>
+
+```bash
+scons platform=osx target=release_debug custom_modules="../godex"
+```
+</details>
+
+### 4. You're done!
+
+Now you're ready to contribute to Godex, and/or [create a new Godex project](https://github.com/GodotECS/godex/wiki/Create-a-new-Godex-Project)!
