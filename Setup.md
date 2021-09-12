@@ -20,7 +20,7 @@ git clone git@github.com:godotengine/godot.git
 
 ```sh
 git clone https://github.com/GodotECS/godex.git
-git clone https://github.com/godotengine/godot
+git clone https://github.com/godotengine/godot.git
 ```
 </details>
 
